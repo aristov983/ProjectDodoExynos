@@ -256,6 +256,10 @@ size_t touch_overlay(OverlayShape* out, size_t max);
 // a frame's work took `ns`.
 void perf_hint_thread();
 void perf_hint_frame(int64_t ns);
+// The frame's two busiest threads, the replay's and the game's main one (perf_hint.cpp; Android, false elsewhere).
+// known: called once per game frame; `heavy`: a scene to find the main thread in, by the threads' CPU time.
+bool frame_threads_known(bool heavy);
+void frame_threads_boost(bool on);  // both ahead of the game's other threads (nice -10), or as they were
 void gpu_turbo();  // NX_GPU_TURBO=1: the Adreno GPU at its highest clock (perf_hint.cpp; Android)
 // Thermal governor (thermal.cpp; Android, nothing elsewhere): video.thermal / NX_THERMAL, and with NX_ROOT_CLOCKS=1 the
 // GPU and big-core clock caps (a rooted phone).

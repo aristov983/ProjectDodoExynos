@@ -207,6 +207,9 @@ if(NX_TESTS AND NOT ANDROID)
     add_executable(pacing_test tests/pacing_test.cpp)
     target_include_directories(pacing_test PRIVATE runtime/src runtime/src/nvn)
     add_test(NAME pacing COMMAND pacing_test)
+    add_executable(device_tuning_test tests/device_tuning_test.cpp)
+    target_include_directories(device_tuning_test PRIVATE runtime/src)
+    add_test(NAME device_tuning COMMAND device_tuning_test)
     add_executable(temporal_guard_test tests/temporal_guard_test.cpp)
     target_include_directories(temporal_guard_test PRIVATE runtime/src/nvn)
     add_test(NAME temporal_guard COMMAND temporal_guard_test)
@@ -713,6 +716,7 @@ set(NX_RUNTIME_SOURCES
     runtime/src/nvn/nvn_written.cpp
     runtime/src/nvn/nvn_zero_copy.cpp
     runtime/src/nvn/nvn_replay.cpp
+    runtime/src/nvn/nvn_replay_mode.cpp
     runtime/src/nvn/nvn_debug.cpp
     runtime/src/nvn/nvn_binds.cpp
     runtime/src/nvn/nvn_copy.cpp
@@ -767,6 +771,7 @@ if(ANDROID)
     add_library(${NX_GAME} SHARED ${NX_RUNTIME_SOURCES} runtime/src/platform_android.cpp runtime/src/amiibo_import.cpp
         runtime/src/platform_android_input.cpp runtime/src/platform_android_audio.cpp runtime/src/memguard_android.cpp
         runtime/src/platform_android_rumble.cpp runtime/src/platform_android_second_screen.cpp
+        runtime/src/exynos_android.cpp
         "${GLUE}/android_native_app_glue.c")
     target_include_directories(${NX_GAME} PRIVATE runtime/include runtime/src "${NX_GAME_DIR}" "${NX_VULKAN_SDK}/include" "${GLUE}")
     # Our ANativeActivity_onCreate (platform_android.cpp) runs first, on the UI thread, then calls the glue's.

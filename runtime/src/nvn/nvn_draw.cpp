@@ -14,6 +14,7 @@
 #include <unordered_map>
 
 #include "nvn_draw_state.h"
+#include "nvn_replay_mode.h"
 #include "nvn_ultrawide.h"
 #include "platform.h"
 
@@ -48,11 +49,12 @@ PerThread<bool> g_vertex_pending;  // a narrow pass-end barrier since the last o
 PerThread<uint64_t> g_pass_serial, g_vertex_visible_at;  // pass ends so far; the serial a full barrier covered
 PerThread<uint64_t> g_vertex_barriers;
 
-// Off by default (NX_PASS_BARRIER_NARROW=1 turns it on): the first S23 run with it showed a black band over the course
-// background in 2 of 28 frames (phone_n6def, 15000 and 16200), a timing-dependent hazard of the DEBUG-2 #71 class.
+// Off by default (NX_PASS_BARRIER_NARROW=1, or a replay mode with it, nvn_replay_mode.cpp, turns it on): the first S23
+// run with it showed a black band over the course background in 2 of 28 frames (phone_n6def, 15000 and 16200), a
+// timing-dependent hazard of the DEBUG-2 #71 class.
 bool narrow_pass_barrier() {
     static const bool on = std::getenv("NX_PASS_BARRIER_NARROW") != nullptr;
-    return on;
+    return on || replay_mode_narrow();
 }
 
 // A vertex shader sampling a rendered image after a narrow pass-end barrier: the pass ends (it cannot take a barrier
@@ -1609,6 +1611,15 @@ bool replay::pass_wrote(const GpuImage* img) {
 }
 
 uint64_t submit_start_ns() { return g_submit_ns; }
+
+uint64_t draw_submit_draws() {
+    static uint64_t last = 0;
+    uint64_t now = 0;
+    for (const Stats& s : g_stats.v) now += s.total;
+    const uint64_t draws = now >= last ? now - last : now;
+    last = now;
+    return draws;
+}
 
 // Entry points of the draws and dispatches for draw_command (nvn_draw_state.cpp).
 bool draw_call(VkCommandBuffer cb, const Targets& t, uint32_t mode, bool indexed, const Cmd& c) {

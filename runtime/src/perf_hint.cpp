@@ -12,6 +12,7 @@
 #include <fcntl.h>
 #include <sched.h>
 #include <sys/ioctl.h>
+#include <sys/resource.h>
 #include <sys/syscall.h>
 
 #include <cerrno>
@@ -22,6 +23,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -147,6 +149,59 @@ void clock_keeper_start() {
 
 }  // namespace
 
+namespace {
+int g_main_tid = 0;  // the presenting guest thread's only, as the two functions below
+
+// Every thread's CPU time so far (ns on a CPU: schedstat's first field).
+std::map<int, uint64_t> threads_cpu() {
+    std::map<int, uint64_t> out;
+    if (DIR* d = opendir("/proc/self/task")) {
+        while (dirent* e = readdir(d)) {
+            if (e->d_name[0] == '.') continue;
+            char path[64];
+            std::snprintf(path, sizeof path, "/proc/self/task/%.16s/schedstat", e->d_name);
+            if (FILE* f = std::fopen(path, "r")) {
+                unsigned long long ns = 0;
+                if (std::fscanf(f, "%llu", &ns) == 1) out[std::atoi(e->d_name)] = ns;
+                std::fclose(f);
+            }
+        }
+        closedir(d);
+    }
+    return out;
+}
+}  // namespace
+
+bool frame_threads_known(bool heavy) {
+    if (g_main_tid) return true;
+    static std::map<int, uint64_t> before;
+    static int frames = 0;
+    if (!heavy) return frames = 0, false;
+    if (frames++ == 0) return before = threads_cpu(), false;
+    if (frames < 300) return false;
+    frames = 0;
+    const int replay = int(frame_thread_id(0));
+    uint64_t most = 0;
+    int tid = 0;
+    for (const auto& [t, ns] : threads_cpu())
+        if (auto it = before.find(t); t != replay && it != before.end() && ns - it->second > most)
+            most = ns - it->second, tid = t;
+    if (!replay || !tid) return false;
+    g_main_tid = tid;
+    log("threads: the game's main thread is %d (%.0f ms on a CPU over 300 frames)", tid, double(most) / 1e6);
+    return true;
+}
+
+void frame_threads_boost(bool on) {
+    static std::map<int, int> normal;  // each thread's own priority, to go back to
+    for (int tid : {g_main_tid, int(frame_thread_id(0))}) {
+        const int was = normal.try_emplace(tid, getpriority(PRIO_PROCESS, id_t(tid))).first->second;
+        static int logged = 0;
+        if (setpriority(PRIO_PROCESS, id_t(tid), on ? std::min(was, -10) : was) != 0 && logged++ < 4)
+            log("threads: priority of %d not changed (errno %d)", tid, errno);
+    }
+}
+
 // NX_GPU_TURBO=1 (an experiment, off by default): the Adreno kernel driver's power control off, so the GPU runs at its
 // highest clock (thermal limits still apply). The idea is libadrenotools' adrenotools_set_turbo (BSD-2-Clause); this
 // is written from the kernel's msm_kgsl UAPI: IOCTL_KGSL_SETPROPERTY (type 0x09, nr 0x32) with KGSL_PROP_PWRCTRL (0xE)
@@ -226,6 +281,8 @@ void perf_hint_frame(int64_t ns) {
 }
 #else
 void gpu_turbo() {}
+bool frame_threads_known(bool) { return false; }
+void frame_threads_boost(bool) {}
 void perf_hint_thread() {}
 void perf_hint_frame(int64_t) {}
 #endif

@@ -41,4 +41,6 @@ void second_screen_ui(JNIEnv* env, jobject activity, bool on);
 uint64_t second_screen_buttons();
 void second_screen_release();
 
+void exynos_defaults();  // exynos_android.cpp: an Exynos device's own defaults, before config_apply
+
 }  // namespace nx::plat

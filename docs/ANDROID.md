@@ -190,6 +190,20 @@ how warm the phone may get (runtime/src/thermal.cpp):
 Every cap written is put back when the game goes to the background and when it ends (the root shell restores them
 when the app's end of its socket closes: also after a crash or a kill).
 
+### Exynos
+
+On a Samsung with an Exynos (found by itself, `runtime/src/exynos_android.cpp`) the app measures how the frame is
+replayed fastest, once, in heavy scenes where the game is late: about two minutes of play in which the frame rate goes up
+and down. It tries a barrier between passes that lets the next pass's vertex work overlap the last one, submits cut every
+600 draws instead of 150, and the replay's and the game's main threads ahead of the others. What wins is kept in
+`config.ini` (`device.replay_mode`, `device.thread_boost`: delete them to measure again).
+
+An Exynos 1380 also starts at 540 rows with FSR 1, no shadow maps, no audio reverb and the *Performance* thermal mode,
+where those settings were never chosen.
+
+In `config.txt`: `NX_REPLAY_MODE=base` (or `narrow`, `narrow_big`) for a fixed mode, `auto` to measure on any phone;
+`NX_EXYNOS=0`: none of this.
+
 ### Known limitations
 
 - Very quick taps on lists and confirmations: the game gets an A press for each, one at a time, so some may be merged
