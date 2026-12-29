@@ -224,6 +224,8 @@ size_t touch_overlay(OverlayShape* out, size_t max);
 // a frame's work took `ns`.
 void perf_hint_thread();
 void perf_hint_frame(int64_t ns);
+void sched_main_thread(int tid);  // perf_hint.cpp (Android): the game's main thread, found by its CPU time
+bool sched_apply(int mode);       // device_tuning.h, SchedMode; false: not yet possible
 void gpu_turbo();  // NX_GPU_TURBO=1: the Adreno GPU at its highest clock (perf_hint.cpp; Android)
 // Thermal governor (thermal.cpp; Android, nothing elsewhere): video.thermal / NX_THERMAL, and with NX_ROOT_CLOCKS=1 the
 // GPU and big-core clock caps (a rooted phone).

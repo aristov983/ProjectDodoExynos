@@ -13,6 +13,7 @@
 #include <fcntl.h>
 #include <sched.h>
 #include <sys/ioctl.h>
+#include <sys/resource.h>
 #include <sys/syscall.h>
 
 #include <cerrno>
@@ -23,6 +24,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <map>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -91,6 +93,14 @@ int g_efficiency = -1;  // what the session was told (-1: nothing yet)
 std::atomic<uint64_t> g_last_frame{0};
 std::atomic<int> g_keeper_duty{100};
 bool g_keeper_auto = false;
+std::mutex g_sched_lock;  // the keepers' threads and what sched_apply did
+struct Keeper {
+    int cpu, tid;
+    bool big;
+};
+std::vector<Keeper> g_keepers;
+std::atomic<bool> g_keeper_big_off{false};
+std::atomic<int> g_main_tid{0};
 
 std::vector<int> keeper_cpus(const char* e) {
     std::vector<int> cpus;
@@ -113,6 +123,35 @@ std::vector<int> keeper_cpus(const char* e) {
     return cpus;
 }
 
+std::vector<int> big_cores() {
+    std::vector<long> freq;
+    for (int k = 0; k < 32; k++) {
+        char path[96];
+        std::snprintf(path, sizeof path, "/sys/devices/system/cpu/cpu%d/cpufreq/cpuinfo_max_freq", k);
+        FILE* f = std::fopen(path, "r");
+        if (!f) break;
+        long v = 0;
+        if (std::fscanf(f, "%ld", &v) != 1) v = 0;
+        std::fclose(f);
+        freq.push_back(v);
+    }
+    std::vector<int> big;
+    if (freq.empty()) return big;
+    const long low = *std::min_element(freq.begin(), freq.end());
+    for (size_t k = 0; k < freq.size(); k++)
+        if (freq[k] > low) big.push_back(int(k));
+    return big;  // none when all are alike
+}
+
+void pin(int tid, const std::vector<int>& cores) {
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    if (cores.empty())
+        for (int k = 0; k < 32; k++) CPU_SET(k, &set);
+    for (int k : cores) CPU_SET(k, &set);
+    if (sched_setaffinity(tid, sizeof set, &set) != 0) log("sched: thread %d not placed (errno %d)", tid, errno);
+}
+
 void keeper_main(int cpu) {
     cpu_set_t set;
     CPU_ZERO(&set);
@@ -123,6 +162,12 @@ void keeper_main(int cpu) {
     char name[16];
     std::snprintf(name, sizeof name, "keeper cpu%d", cpu);
     set_thread_name(name);
+    const std::vector<int> cores = big_cores();
+    const bool big = std::find(cores.begin(), cores.end(), cpu) != cores.end();
+    {
+        std::lock_guard lk(g_sched_lock);
+        g_keepers.push_back({cpu, int(gettid()), big});
+    }
     for (;;) {
         uint64_t now = monotonic_ns();
         if (now - g_last_frame.load(std::memory_order_relaxed) > 1'000'000'000ull) {
@@ -130,7 +175,7 @@ void keeper_main(int cpu) {
             continue;
         }
         const int duty = g_keeper_duty.load(std::memory_order_relaxed);
-        if (duty <= 0) {
+        if (duty <= 0 || (big && g_keeper_big_off.load(std::memory_order_relaxed))) {
             usleep(20'000);
             continue;
         }
@@ -168,6 +213,34 @@ void clock_keeper_frame(uint64_t interval_ns) {
 }
 
 }  // namespace
+
+// The game's main thread, as the threads' CPU time says (nvn_queue.cpp, cpu_log_tick): the busiest one but the replay's
+// and the keepers'. ACNH never reaches the call upstream takes it from, so it was never placed: on a Tab S10 Lite it was
+// ready but without a core 12% of the time.
+void sched_main_thread(int tid) {
+    if (g_main_tid.exchange(tid) != tid) log("sched: the game's main thread is %d", tid);
+}
+
+// A way of placing the frame's threads (device_tuning.h, SchedMode), whatever the last one was. False: the main thread
+// is not known yet.
+bool sched_apply(int mode) {
+    const int main = g_main_tid.load(), replay = int(frame_thread_id(0));
+    if (!main || !replay) return false;
+    static const std::vector<int> big = big_cores();
+    std::lock_guard lk(g_sched_lock);
+    pin(main, mode == int(SchedMode::AsIs) ? std::vector<int>{} : big);
+    for (const Keeper& k : g_keepers)
+        if (k.big) pin(k.tid, mode == int(SchedMode::KeeperFloats) ? big : std::vector<int>{k.cpu});
+    g_keeper_big_off = mode == int(SchedMode::KeeperLittle);
+    static std::map<int, int> normal;  // each thread's own priority, to go back to
+    for (int tid : {main, replay})
+        if (const int was = normal.try_emplace(tid, getpriority(PRIO_PROCESS, id_t(tid))).first->second;
+            setpriority(PRIO_PROCESS, id_t(tid), mode == int(SchedMode::Boost) ? std::min(was, -10) : was) != 0) {
+            static int logged = 0;
+            if (logged++ < 4) log("sched: priority of thread %d not changed (errno %d)", tid, errno);
+        }
+    return true;
+}
 
 // NX_GPU_TURBO=1 (an experiment, off by default): the Adreno kernel driver's power control off, so the GPU runs at its
 // highest clock (thermal limits still apply). The idea is libadrenotools' adrenotools_set_turbo (BSD-2-Clause); this
@@ -249,6 +322,8 @@ void perf_hint_frame(int64_t ns) {
 }
 #else
 void gpu_turbo() {}
+void sched_main_thread(int) {}
+bool sched_apply(int) { return false; }
 void perf_hint_thread() {}
 void perf_hint_frame(int64_t) {}
 #endif

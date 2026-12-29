@@ -402,6 +402,9 @@ static void cpu_log_tick() {
     if (++n % 300) return;
     uint64_t now = plat::monotonic_ns();
     std::map<std::string, uint64_t> cur, cur_sys;
+    std::map<std::string, int> last_cpu;
+    double busiest = 0;
+    int busiest_tid = 0;
     if (DIR* d = opendir("/proc/self/task")) {
         while (dirent* e = readdir(d)) {
             if (e->d_name[0] == '.') continue;
@@ -420,6 +423,11 @@ static void cpu_log_tick() {
             sscanf(rp + 2, "%*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %lu %lu", &ut, &st);
             cur[name + "/" + e->d_name] = ut + st;
             cur_sys[name + "/" + e->d_name] = st;
+            {  // the core it last ran on (stat's field 39; the state is field 3)
+                const char* p = rp + 2;
+                for (int k = 3; k < 39 && p; k++) p = strchr(p, ' '), p = p ? p + 1 : p;
+                if (p) last_cpu[name + "/" + e->d_name] = atoi(p);
+            }
             {  // schedstat: ns on a CPU, ns waiting on a run queue (ready but no CPU free), timeslices
                 snprintf(path, sizeof path, "/proc/self/task/%s/schedstat", e->d_name);
                 if (FILE* sf = fopen(path, "r")) {
@@ -438,11 +446,13 @@ static void cpu_log_tick() {
     for (auto& [k, v] : cur) {
         double used = double(v - (prev.count(k) ? prev[k] : 0)) * tick;
         sum += used;
+        const int tid = atoi(k.c_str() + k.rfind('/') + 1);
+        if (k.rfind("keeper", 0) != 0 && uint64_t(tid) != plat::frame_thread_id(0) && used > busiest) busiest = used, busiest_tid = tid;
         if (dt > 0 && used / dt > 0.03) {
             char b[96];
             double sys = double(cur_sys[k] - (prev_sys.count(k) ? prev_sys[k] : 0)) * tick;
             double wq = double(g_runq_wait[k] - g_runq_prev[k]) / 1e9;
-            snprintf(b, sizeof b, " %s=%.0f%%(sys %.0f, runq wait %.0f)", k.substr(0, k.find('/')).c_str(), 100 * used / dt, 100 * sys / dt, 100 * wq / dt);
+            snprintf(b, sizeof b, " %s=%.0f%%(sys %.0f, runq wait %.0f, cpu%d)", k.substr(0, k.find('/')).c_str(), 100 * used / dt, 100 * sys / dt, 100 * wq / dt, last_cpu[k]);
             line += b;
         }
     }
@@ -451,6 +461,7 @@ static void cpu_log_tick() {
     if (dt > 0) log("cpu: per second: GetSystemTick %.0f, yield %.0f, SleepThread(ns>0) %.0f", double(t_ - pt) / dt, double(y_ - py) / dt, double(s_ - ps) / dt);
     pt = t_, py = y_, ps = s_;
     if (dt > 0) log("cpu: %.1f s wall, process %.0f%% of one core (%.2f cores);%s", dt, 100 * sum / dt, sum / dt, line.c_str());
+    if (dt > 0 && busiest / dt > 0.25) plat::sched_main_thread(busiest_tid);
     prev = cur;
     prev_sys = cur_sys;
     g_runq_prev = g_runq_wait;

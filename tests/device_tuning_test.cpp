@@ -44,8 +44,13 @@ int main() {
     CHECK(tune({60, 60, 60, 60}, true, true).mode() == ReplayMode::Base);       // getting hotter favours none
     CHECK(tune({60, 52, 60, 60}, true, true).mode() == ReplayMode::Narrow);
     {
-        ReplayTuner t = tune({25, 20, 20, 20});  // at 30 fps already
-        CHECK(t.at_cap() && t.mode() == ReplayMode::Base);
+        ReplayTuner t({2, 4});  // at 30 fps already: nothing decided, and measured once it is late
+        for (int k = 0; k < 3000; k++) {
+            t.frame(kPeriod, 4000, kPeriod);
+            CHECK(!t.done() && t.mode() == ReplayMode::NarrowBig);
+        }
+        for (int k = 0; !t.done() && k < 3000; k++) t.frame((t.mode() == ReplayMode::Defer ? 36 : 42) * kMs, 4000, kPeriod);
+        CHECK(t.done() && t.mode() == ReplayMode::Defer);
     }
     {   // light scenes and loads never count
         ReplayTuner t({0, 1, 2, 3});
@@ -65,22 +70,7 @@ int main() {
         CHECK(two(40, 35).mode() == ReplayMode::Defer);
         CHECK(two(40, 39.5).mode() == ReplayMode::NarrowBig);
         CHECK(two(40, 45).mode() == ReplayMode::NarrowBig);
-        CHECK(two(33.3, 33.3).at_cap() && two(33.3, 33.3).mode() == ReplayMode::NarrowBig);
     }
-    {   // half rate: every other frame, one answer per frame, never a target drawn every other frame already
-        HalfRate h;
-        int drawn = 0;
-        for (uint64_t f = 1; f <= 100; f++) {
-            const bool s = h.skip(f);
-            CHECK(h.skip(f) == s && !(f == 1 && s));
-            drawn += !s;
-        }
-        CHECK(drawn == 50);
-        HalfRate a, b;
-        for (uint64_t f = 1; f <= 100; f++) CHECK(!(f & 1 ? a : b).skip(f));
-        CHECK(!h.skip(200));  // after a pause: drawn
-    }
-
     KeeperGovernor g;
     int d = 100;
     for (int k = 0; k < 500; k++) d = g.frame(70 * kMs, kPeriod, false);

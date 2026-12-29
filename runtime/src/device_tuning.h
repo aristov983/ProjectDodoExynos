@@ -66,20 +66,6 @@ inline bool narrow_mode(int m) {
 }
 inline bool big_chunks_mode(int m) { return m == int(ReplayMode::NarrowBig) || m == int(ReplayMode::Defer); }
 
-// Whether a target redrawn every frame sits this frame out (video.half_rate, nvn_draw.cpp): only one drawn in the frame
-// before, never two frames in a row. A target the game takes in turn with another is drawn every other frame already
-// and is never skipped. The answer holds for the whole frame, whatever asks first.
-struct HalfRate {
-    uint64_t at = 0;
-    bool skipped = false;
-    bool skip(uint64_t frame) {
-        if (at == frame) return skipped;
-        skipped = at && at + 1 == frame && !skipped;
-        at = frame;
-        return skipped;
-    }
-};
-
 // Tries the modes in turn in short blocks while the player is in a heavy scene, and keeps the fastest. Blocks are
 // interleaved and compared round by round, so walking somewhere else or warming up does not favour one of them.
 class ReplayTuner {
@@ -89,7 +75,6 @@ public:
     explicit ReplayTuner(std::vector<int> modes, uint64_t heavy_draws = 1200)
         : heavy_(heavy_draws), modes_(std::move(modes)), best_(modes_.at(0)) {}
     bool done() const { return done_; }
-    bool at_cap() const { return cap_; }  // done, but the game already ran at its full rate: nothing learned
     ReplayMode mode() const { return done_ ? ReplayMode(best_) : started_ ? ReplayMode(current()) : ReplayMode(modes_[0]); }
     double ratio(int m) const { return ratio_[size_t(m)]; }  // the mode's frame time over the first one's (0: not measured)
 
@@ -104,21 +89,23 @@ public:
         if (++seen_ <= kSkip) return;  // frames still in flight from the mode before
         block_.push_back(double(interval_ns));
         if (int(block_.size()) < kBlock) return;
-        round_[size_t(current())] = median(block_);
+        const double ms = median(block_);
         seen_ = 0, block_.clear();
+        // The first mode already at the game's full rate: nothing to learn in this scene. This round again, until the
+        // game is late (the first measuring of defer ran in an easy scene at 30 fps and said nothing).
+        if (current() == modes_[0] && ms <= double(period_ns) * 1.05) {
+            at_ = 0;
+            return;
+        }
+        round_[size_t(current())] = ms;
         if (++at_ < int(modes_.size())) return;
         at_ = 0;
         const double base = round_[size_t(modes_[0])];
         if (base > 0)
             for (int m : modes_) ratios_[size_t(m)].push_back(round_[size_t(m)] / base);
-        base_.push_back(base);
         if (++rounds_ < kRounds) return;
         done_ = true;
         for (int m : modes_) ratio_[size_t(m)] = median(ratios_[size_t(m)]);
-        if (period_ns && median(base_) <= double(period_ns) * 1.05) {
-            cap_ = true;
-            return;
-        }
         for (int m : modes_)  // 3% at least: less is noise
             if (ratio_[size_t(m)] < 0.97 && ratio_[size_t(m)] < ratio_[size_t(best_)]) best_ = m;
     }
@@ -132,12 +119,22 @@ private:
     }
     uint64_t heavy_;
     std::vector<int> modes_;
-    std::vector<double> block_, base_;
+    std::vector<double> block_;
     std::array<double, kReplayModes> round_{}, ratio_{};
     std::array<std::vector<double>, kReplayModes> ratios_;
     int best_;
     int seen_ = 0, at_ = 0, rounds_ = 0;
-    bool done_ = false, started_ = false, cap_ = false;
+    bool done_ = false, started_ = false;
 };
+
+// Where the frame's threads run (perf_hint.cpp, sched_apply), tried in the same way.
+enum class SchedMode : int {
+    AsIs = 0,          // the replay on the big cores, the game's main thread wherever the scheduler leaves it
+    MainBig = 1,       // the main thread on the big cores too
+    KeeperFloats = 2,  // and the big cluster's clock keeper on any of its cores, not always the first
+    KeeperLittle = 3,  // and no keeper on the big cluster
+    Boost = 4,         // as MainBig, and the two threads ahead of the game's others (nice -10)
+};
+constexpr int kSchedModes = 5;
 
 }  // namespace nx

@@ -220,7 +220,6 @@ void draw_clear(VkCommandBuffer cb, const Targets& t, const Cmd& c) {
     uint64_t guest = color ? (c.n < 8 ? t.colors[c.n] : 0) : t.depth;
     GpuImage* img = guest ? image_of(guest) : nullptr;
     if (!img || color != (img->aspect == VK_IMAGE_ASPECT_COLOR_BIT)) return;
-    if (half_rate_skip(t)) return;  // nvn_draw.cpp: this target keeps the frame before
     if (color && !(c.mask & 0xF)) return;  // no channel enabled
     if (!(*replay::g_state).render_enable) return;  // SetRenderEnable gates clears as it does draws
     VkClearAttachment a{};

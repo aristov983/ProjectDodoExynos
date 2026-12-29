@@ -19,16 +19,16 @@ el perfil para esta tablet. No contiene nada del juego.
 | Mantiene alta la velocidad del procesador mientras el juego va atrasado, y afloja cuando llega a 30 o la tablet está muy caliente | `runtime/src/perf_hint.cpp`, `device_tuning.h` |
 | Mide en la isla formas de enviar los gráficos y guarda la más rápida (en la primera tablet, la elegida bajó el tiempo por cuadro a 66%) | `runtime/src/nvn/nvn_replay_mode.cpp` |
 | Dejan que la GPU Mali solape el trabajo de un pase con el siguiente | `runtime/src/nvn/nvn_draw.cpp` |
-| Actualiza cuadro por medio un pase auxiliar de 386x386 que se lleva entre el 30 y el 45% de los dibujos | `runtime/src/nvn/nvn_draw.cpp` |
+| Encuentra el hilo principal del juego, prueba cinco formas de repartir los hilos entre los núcleos y guarda la más rápida | `runtime/src/perf_hint.cpp`, `nvn_replay_mode.cpp` |
 | Compilado con preferencia por los núcleos Cortex-A78 | `CMakeLists.txt` |
 | Registra en `nx.log` en qué pases están los dibujos de un cuadro | `runtime/src/nvn/nvn_draw.cpp` |
 
-Los ajustes se pueden cambiar desde el menú del juego. Para volver a medir, borrá `replay_mode` de la sección `[device]`
-de `config.ini`. En `config.txt`: `NX_REPLAY_MODE=base` si aparecen fallas gráficas, `NX_HALF_RATE=0` si algo se ve atrasado o
-parpadea al mover la cámara, `NX_CLOCK_KEEPER=0` si calienta
+Los ajustes se pueden cambiar desde el menú del juego. Para volver a medir, borrá `replay_round` y `sched_round` de la sección `[device]`
+de `config.ini`. En `config.txt`: `NX_REPLAY_MODE=base` si aparecen fallas gráficas, `NX_SCHED_MODE=0` para no
+tocar el reparto de hilos, `NX_CLOCK_KEEPER=0` si calienta
 demasiado, `NX_DEVICE_PROFILE=off` para el comportamiento original.
 
-**Estado:** en la primera S10 Lite pasó de unos 14 FPS a entre 25 y 30 en la isla, con los ajustes y el modo de envío nuevos (r1). El pase a media frecuencia y el envío en otro hilo (r2) todavía no están medidos.
+**Estado:** en la primera S10 Lite pasó de unos 14 FPS a entre 25 y 30 en la isla (r1). Actualizar el pase de 386x386 cuadro por medio (r2) hacía parpadear las sombras y no ahorraba tiempo: se sacó en r3. El reparto de hilos y el envío en otro hilo (r3) todavía no están medidos en zonas pesadas.
 
 ---
 

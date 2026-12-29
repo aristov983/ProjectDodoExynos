@@ -10,6 +10,7 @@
 #include "nvn_replay_mode.h"
 
 #include <atomic>
+#include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <string>
@@ -17,6 +18,7 @@
 #include <nx/runtime.h>
 
 #include "../config.h"
+#include "../platform.h"
 
 namespace nx::nvn {
 
@@ -25,7 +27,7 @@ int g_replay_mode = 0;
 namespace {
 
 const char* const kNames[kReplayModes] = {"base", "narrow", "narrow_big", "parallel", "defer"};
-constexpr const char* kRound = "2";  // device.replay_round: what was measured, so a new build measures its own modes
+constexpr const char* kRound = "3";  // device.replay_round: what was measured, so a new build measures its own modes
 constexpr uint64_t kBigChunk = 600;
 std::atomic<int> g_wanted{0};
 std::atomic<uint64_t> g_draws{0};
@@ -73,6 +75,42 @@ void trial(bool on) {
     config_save();
 }
 
+// Then the same for where the threads run (SchedMode; NX_SCHED_MODE=<number>: that one). Kept in device.sched_mode.
+const char* const kSched[kSchedModes] = {"as_is", "main_big", "keeper_floats", "keeper_little", "boost"};
+
+void sched_frame(uint64_t interval, uint64_t draws, uint64_t period_ns) {
+    static std::unique_ptr<ReplayTuner> tuner;
+    static int now = -1, fixed = -1;
+    static bool started = false;
+    if (!started) {
+        started = true;
+        const char* mode = std::getenv("NX_REPLAY_MODE");
+        if (const char* e = std::getenv("NX_SCHED_MODE")) fixed = std::atoi(e);
+        else if (!mode || std::string(mode) != "auto") fixed = 0, now = 0;
+        else if (config_get("device.sched_round") == kRound) fixed = config_get_int("device.sched_mode", 0);
+        if (fixed < 0) tuner = std::make_unique<ReplayTuner>(std::vector<int>{0, 1, 2, 3, 4});
+        else log("sched: mode %d", fixed);
+    }
+    if (tuner) {
+        tuner->frame(interval, draws, period_ns);
+        if (tuner->done()) {
+            fixed = int(tuner->mode());
+            std::string line;
+            for (int k = 1; k < kSchedModes; k++) {
+                char b[48];
+                std::snprintf(b, sizeof b, " %s %.2f", kSched[k], tuner->ratio(k));
+                line += b;
+            }
+            log("sched: measured, frame time against as_is:%s: %s", line.c_str(), kSched[fixed]);
+            config_set("device.sched_mode", std::to_string(fixed)), config_set("device.sched_round", kRound);
+            config_save();
+        }
+    }
+    const int want = fixed >= 0 ? fixed : int(tuner->mode());
+    if (want != now && plat::sched_apply(want)) now = want;
+    if (fixed >= 0) tuner.reset();
+}
+
 }  // namespace
 
 void replay_mode_begin_submit() {
@@ -91,7 +129,7 @@ void replay_mode_present(uint64_t now_ns, uint64_t period_ns) {
     const uint64_t interval = last ? now_ns - last : 0;
     last = now_ns;
     const uint64_t draws = g_draws.exchange(0, std::memory_order_relaxed);
-    if (!g_tuner) return;
+    if (!g_tuner) return sched_frame(interval, draws, period_ns);  // one measuring at a time
     ReplayTuner& t = *g_tuner;
     t.frame(interval, draws, period_ns);
     if (!t.done()) {
@@ -99,10 +137,9 @@ void replay_mode_present(uint64_t now_ns, uint64_t period_ns) {
         g_wanted.store(int(t.mode()), std::memory_order_release);
         return;
     }
-    log("replay mode: measured, defer's frame time against narrow_big's: %.2f: %s%s", t.ratio(4), kNames[int(t.mode())],
-        t.at_cap() ? " (already at the full rate: measured again at the next start)" : "");
+    log("replay mode: measured, defer's frame time against narrow_big's: %.2f: %s", t.ratio(4), kNames[int(t.mode())]);
     g_wanted.store(int(t.mode()), std::memory_order_release);
-    if (!t.at_cap()) config_set("device.replay_mode", kNames[int(t.mode())]), config_set("device.replay_round", kRound);
+    config_set("device.replay_mode", kNames[int(t.mode())]), config_set("device.replay_round", kRound);
     g_trial = true, trial(false);  // saves both
     g_tuner.reset();
 }

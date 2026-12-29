@@ -43,8 +43,6 @@ void device_profile() {
          })
         setenv(k, v, 0);
 
-    // Added in a later build: only what it adds, so that nothing the player changed since is undone.
-    if (config_get("video.half_rate").empty()) config_set("video.half_rate", "1"), config_save();
     if (config_get("device.profile") == kVersion) return log("device: Exynos 1380 profile on");
     for (const auto& [k, v] : {
              std::pair{"video.frame_rate", "30"},
