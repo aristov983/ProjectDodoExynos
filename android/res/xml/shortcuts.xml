@@ -3,7 +3,7 @@
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut android:shortcutId="pick" android:enabled="true" android:icon="@mipmap/ic_launcher"
               android:shortcutShortLabel="@string/change_folder">
-        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.acnhrecomp"
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="io.github.acnhrecomp.s10lite"
                 android:targetClass="io.github.acnhrecomp.Home">
             <extra android:name="pick" android:value="true"/>
         </intent>

@@ -3,7 +3,7 @@
      loads the game's code from that folder: the APK holds nothing of the game. Prepare (lib<game>_prepare.so) makes
      that folder on the phone from the ExeFS and RomFS the player extracted from their own copy. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-          package="io.github.acnhrecomp"
+          package="io.github.acnhrecomp.s10lite"
           android:versionCode="1" android:versionName="dev">
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
     <uses-feature android:name="android.hardware.vulkan.version" android:version="0x401000" android:required="true"/>
@@ -25,7 +25,7 @@
         <package android:name="com.instagram.android"/>
         <package android:name="com.github.android"/>
     </queries>
-    <application android:label="Project Dodo" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:hasCode="true" android:extractNativeLibs="true"
+    <application android:label="Dodo S10 Lite" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:hasCode="true" android:extractNativeLibs="true"
                  android:isGame="true" android:appCategory="game" android:largeHeap="true"
                  android:requestLegacyExternalStorage="true"
                  android:networkSecurityConfig="@xml/network_security_config">

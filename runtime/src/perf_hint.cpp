@@ -5,6 +5,7 @@
 // than the default governor. The API is looked up with dlsym, so older Android versions just go without.
 // The target and the duration reported follow the thermal mode (thermal.cpp). NX_ADPF=0: off. Other platforms: nothing.
 #include "platform.h"
+#include "device_tuning.h"
 
 #if defined(__ANDROID__)
 #include <dirent.h>
@@ -86,11 +87,14 @@ int g_efficiency = -1;  // what the session was told (-1: nothing yet)
 // while frames are presented (it sleeps when none came for a second: the app paused or loading).
 // NX_CLOCK_KEEPER=1: the first core of each policy; or a list of cores ("4,7"). NX_CLOCK_KEEPER_DUTY: percent of
 // each 2 ms the loop spins (default 100); less costs less power and holds the clocks less high.
+// NX_CLOCK_KEEPER=auto: the first core of each policy, the duty as the frames need it (device_tuning.h).
 std::atomic<uint64_t> g_last_frame{0};
+std::atomic<int> g_keeper_duty{100};
+bool g_keeper_auto = false;
 
 std::vector<int> keeper_cpus(const char* e) {
     std::vector<int> cpus;
-    if (std::string(e) == "1") {
+    if (std::string(e) == "1" || std::string(e) == "auto") {
         if (DIR* d = opendir("/sys/devices/system/cpu/cpufreq")) {
             while (dirent* de = readdir(d))
                 if (std::strncmp(de->d_name, "policy", 6) == 0) cpus.push_back(std::atoi(de->d_name + 6));
@@ -109,7 +113,7 @@ std::vector<int> keeper_cpus(const char* e) {
     return cpus;
 }
 
-void keeper_main(int cpu, int duty) {
+void keeper_main(int cpu) {
     cpu_set_t set;
     CPU_ZERO(&set);
     CPU_SET(cpu, &set);
@@ -119,13 +123,18 @@ void keeper_main(int cpu, int duty) {
     char name[16];
     std::snprintf(name, sizeof name, "keeper cpu%d", cpu);
     set_thread_name(name);
-    const uint64_t spin = 2'000'000ull * uint64_t(duty) / 100, rest_us = uint64_t(2'000 * (100 - duty) / 100);
     for (;;) {
         uint64_t now = monotonic_ns();
         if (now - g_last_frame.load(std::memory_order_relaxed) > 1'000'000'000ull) {
             usleep(200'000);
             continue;
         }
+        const int duty = g_keeper_duty.load(std::memory_order_relaxed);
+        if (duty <= 0) {
+            usleep(20'000);
+            continue;
+        }
+        const uint64_t spin = 2'000'000ull * uint64_t(duty) / 100, rest_us = uint64_t(2'000 * (100 - duty) / 100);
         for (uint64_t until = now + spin; monotonic_ns() < until;) {
         }
         if (rest_us) usleep(useconds_t(rest_us));
@@ -136,13 +145,26 @@ void clock_keeper_start() {
     const char* e = std::getenv("NX_CLOCK_KEEPER");
     if (!e || !*e || std::string(e) == "0") return;
     const char* d = std::getenv("NX_CLOCK_KEEPER_DUTY");
-    int duty = d ? std::clamp(std::atoi(d), 1, 100) : 100;
+    const int duty = d ? std::clamp(std::atoi(d), 1, 100) : 100;
+    g_keeper_duty = duty, g_keeper_auto = !d && std::string(e) == "auto";
     std::string list;
     for (int cpu : keeper_cpus(e)) {
-        std::thread(keeper_main, cpu, duty).detach();
+        std::thread(keeper_main, cpu).detach();
         list += (list.empty() ? "" : ",") + std::to_string(cpu);
     }
-    log("clock keeper: cores %s, %d%% of each 2 ms (NX_CLOCK_KEEPER)", list.empty() ? "none" : list.c_str(), duty);
+    log("clock keeper: cores %s, %d%% of each 2 ms%s (NX_CLOCK_KEEPER)", list.empty() ? "none" : list.c_str(), duty,
+        g_keeper_auto ? ", less once frames are on time" : "");
+}
+
+// The keeper's duty for the next frames (NX_CLOCK_KEEPER=auto).
+void clock_keeper_frame(uint64_t interval_ns) {
+    if (!g_keeper_auto) return;
+    static KeeperGovernor governor;
+    const int64_t period = frame_period_ns();
+    const int duty = governor.frame(interval_ns, period > 0 ? uint64_t(period) : 33'333'333ull, thermal_headroom() >= 0.95f);
+    if (g_keeper_duty.exchange(duty, std::memory_order_relaxed) == duty) return;
+    static int logged = 0;
+    if (logged++ < 60) log("clock keeper: %d%% (thermal headroom %.2f)", duty, double(thermal_headroom()));
 }
 
 }  // namespace
@@ -187,9 +209,10 @@ void perf_hint_thread() {
 }
 
 void perf_hint_frame(int64_t ns) {
-    g_last_frame.store(monotonic_ns(), std::memory_order_relaxed);
+    const uint64_t now_ns = monotonic_ns(), before = g_last_frame.exchange(now_ns, std::memory_order_relaxed);
     static std::once_flag keeper;
     std::call_once(keeper, clock_keeper_start);
+    if (before) clock_keeper_frame(now_ns - before);
     const Api& a = api();
     if (!a.ok || ns <= 0) return;
     // Performance: as before: 33.3 ms when NX_FPS_CAP holds the game at 30 fps, else 16.7, and the game thread's work.

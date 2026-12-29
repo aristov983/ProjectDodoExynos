@@ -27,6 +27,7 @@
 #include "nvn_shaders.h"
 #include "nvn_slow_presents.h"
 #include "nvn_ultrawide.h"
+#include "nvn_replay_mode.h"
 #include "nvn_vk.h"
 #include "ui/ui.h"
 #include "platform.h"
@@ -1004,6 +1005,7 @@ struct PresentTimer {
 }  // namespace
 
 uint64_t draw_take_dump_request();          // nvn_draw.cpp
+uint64_t draw_submit_draws();               // nvn_draw.cpp: the draws since the last call, every replay thread's
 
 namespace {
 std::shared_ptr<const DeferredValues> g_deferred;  // the submit being replayed (replay thread only)
@@ -1029,6 +1031,7 @@ void gpu_submit(const std::vector<std::shared_ptr<CmdList>>& lists, std::shared_
     } else if (pipelined()) {  // what the retired submits were the last to use (they free nothing themselves)
         free_retired_images(frame_completed());
     }
+    replay_mode_begin_submit();  // nvn_replay_mode.cpp
     if (!begin(true)) return;
     VkDeferScope defer;  // the replay's Vulkan calls on the recorder thread (nvn_vk_defer.cpp), drained by the end
     draw_begin_submit();
@@ -1054,6 +1057,7 @@ void gpu_submit(const std::vector<std::shared_ptr<CmdList>>& lists, std::shared_
     }
     draw_end_rendering(g_cb);
     const FrameTimes f1 = frame_times();  // the first part's submit and ring waits are not replay time
+    replay_mode_end_submit(draw_submit_draws());
     g_timing.submits++;
     g_timing.replay_ns += plat::monotonic_ns() - t0 - (f1.encode_ns - f0.encode_ns) - (f1.fence_ns - f0.fence_ns);
     // the replay thread's own CPU time over the same span: the rest of the replay time it was off the CPU

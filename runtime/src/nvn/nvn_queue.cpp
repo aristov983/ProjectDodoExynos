@@ -27,6 +27,7 @@
 
 #include "nvn.h"
 #include "nvn_ultrawide.h"
+#include "nvn_replay_mode.h"
 #include "nvn_vk.h"
 #include "platform.h"
 #include "types/wonder.h"
@@ -626,6 +627,7 @@ void QueuePresentTexture(CPU& c) {
     }
     if (auto* w = get<Window>(c.x[1])) {
         plat::frame_period(int64_t(std::max(w->interval, 1)) * int64_t(tick_period_ns()));  // thermal.cpp, ADPF
+        replay_mode_present(t_in, uint64_t(std::max(w->interval, 1)) * tick_period_ns());  // nvn_replay_mode.cpp
         // At most two presents queued: the game runs at most two frames ahead of the replay.
         static uint64_t queued[2] = {};
         static int next_slot = 0;

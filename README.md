@@ -1,3 +1,35 @@
+# Dodo S10 Lite
+
+Fork de [Project Dodo](https://github.com/Nycolazs/ProjectDodo) (0.13.0) adaptado a la **Samsung Galaxy Tab S10 Lite**
+(Exynos 1380, Mali-G68, 6 GB). El objetivo es acercarse a 30 FPS. Todo el port es trabajo de sus autores; acá solo está
+el perfil para esta tablet. No contiene nada del juego.
+
+## Instalar
+
+1. Bajá `Dodo-S10Lite.apk` de [Releases](https://github.com/aristov983/ProjectDodoExynos/releases/latest).
+2. Instalalo. Es una app aparte: no reemplaza a Project Dodo ni toca su configuración.
+3. Elegí la **misma carpeta del juego** que ya preparaste con la versión 0.13.0. No abras las dos apps a la vez.
+4. Entrá a la isla y jugá unos dos minutos: la app prueba varias formas de dibujar y se queda con la más rápida.
+
+## Qué cambia
+
+| Cambio | Dónde |
+|---|---|
+| Detecta el chip y aplica sus ajustes una sola vez (30 FPS, 540p con FSR 1, sin sombras ni reverberación) | `runtime/src/device_profile_android.cpp` |
+| Mantiene alta la velocidad del procesador mientras el juego va atrasado, y afloja cuando llega a 30 o la tablet está muy caliente | `runtime/src/perf_hint.cpp`, `device_tuning.h` |
+| Mide en la isla cuatro formas de enviar los gráficos y guarda la más rápida | `runtime/src/nvn/nvn_replay_mode.cpp` |
+| Dos de ellas dejan que la GPU Mali solape el trabajo de un pase con el siguiente | `runtime/src/nvn/nvn_draw.cpp` |
+| Compilado con preferencia por los núcleos Cortex-A78 | `CMakeLists.txt` |
+| Registra en `nx.log` en qué pases están los dibujos de un cuadro | `runtime/src/nvn/nvn_draw.cpp` |
+
+Los ajustes se pueden cambiar desde el menú del juego. Para volver a medir, borrá `replay_mode` de la sección `[device]`
+de `config.ini`. En `config.txt`: `NX_REPLAY_MODE=base` si aparecen fallas gráficas, `NX_CLOCK_KEEPER=0` si calienta
+demasiado, `NX_DEVICE_PROFILE=off` para el comportamiento original.
+
+**Estado:** compila y pasan las pruebas de la lógica nueva. El rendimiento en la tablet todavía no está medido.
+
+---
+
 <div align="center">
 
 <picture>

@@ -20,6 +20,7 @@
 #include <vector>
 
 #include "nvn_draw_state.h"
+#include "nvn_replay_mode.h"
 #include "nvn_vk.h"
 #include "platform.h"
 
@@ -429,9 +430,12 @@ bool run_region(VkCommandBuffer& cb, Targets& st, size_t a, size_t b, uint64_t d
 }  // namespace
 
 bool parallel_replay_on() {
-    static const bool on = [] {
+    static const bool asked = [] {
         const char* e = std::getenv("NX_PARALLEL_REPLAY");
-        if (!(e && e[0] == '1')) return false;
+        return e && e[0] == '1';
+    }();
+    if (!asked && !replay_mode_is(ReplayMode::Parallel)) return false;  // nvn_replay_mode.cpp
+    static const bool on = [] {
         // Debug features record into the replay thread's command buffer or keep order-dependent state.
         for (const char* v : {"NX_SNAP_FS", "NX_SNAP_FS_BEFORE", "NX_SNAP_FOLLOW", "NX_DUMP_ON_FS", "NX_DUMP_ON_TARGET",
                               "NX_DUMP_DRAW_TEXTURES", "NX_TRACE_DRAWS", "NX_DRAW_SLOW", "NX_PASS_BARRIER_NARROW",

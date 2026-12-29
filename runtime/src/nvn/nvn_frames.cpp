@@ -39,6 +39,7 @@
 #include <tuple>
 #include <vector>
 
+#include "nvn_replay_mode.h"
 #include "nvn_vk.h"
 #include "platform.h"
 
@@ -124,6 +125,7 @@ struct Stats {
 // A command pool per slot, reset whole when the slot is taken again (PHASE3.md C2): resetting each part's command
 // buffer was 6-9% of the replay thread on Adreno (it frees the driver's per-pass objects). NX_CB_RESET=1: as before.
 bool g_slot_pools = false;
+uint64_t g_chunk_default = 0;         // what frame_init chose (frame_set_chunk_draws)
 uint64_t g_chunk_draws = 0;           // NX_SUBMIT_CHUNK_DRAWS (frame_init); 0: no chunks
 bool g_chunking = false;              // this submit is chunked (frame_plan_split)
 uint64_t g_chunk_from = UINT64_MAX;   // the draw count at the last part's start (UINT64_MAX: the next call's)
@@ -582,6 +584,7 @@ void frame_init(VkCommandPool pool, uint32_t family, VkBuffer ring, uint8_t* rin
 #else
     g_chunk_draws = uint64_t(env_int("NX_SUBMIT_CHUNK_DRAWS"));
 #endif
+    g_chunk_default = g_chunk_draws;
     if (g_chunk_draws) log("nvn/vk: submits queued in parts every %llu draws (NX_SUBMIT_CHUNK_DRAWS)",
                            (unsigned long long)g_chunk_draws);
     if (pipelined())
@@ -589,6 +592,9 @@ void frame_init(VkCommandPool pool, uint32_t family, VkBuffer ring, uint8_t* rin
     else
         log("nvn/vk: asynchronous submits (NX_ASYNC_GPU): %u frames in flight, %u slots", frames, g_slot_count);
 }
+
+// Between two submits only (nvn_replay_mode.cpp).
+void frame_set_chunk_draws(uint64_t draws) { g_chunk_draws = draws ? draws : g_chunk_default; }
 
 static void spills_trim() {
     std::lock_guard lk(g_upload_lock);

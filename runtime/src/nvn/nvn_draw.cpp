@@ -14,6 +14,7 @@
 #include <unordered_map>
 
 #include "nvn_draw_state.h"
+#include "nvn_replay_mode.h"
 #include "nvn_ultrawide.h"
 #include "platform.h"
 
@@ -52,7 +53,7 @@ PerThread<uint64_t> g_vertex_barriers;
 // background in 2 of 28 frames (phone_n6def, 15000 and 16200), a timing-dependent hazard of the DEBUG-2 #71 class.
 bool narrow_pass_barrier() {
     static const bool on = std::getenv("NX_PASS_BARRIER_NARROW") != nullptr;
-    return on;
+    return on || replay_mode_is(ReplayMode::Narrow) || replay_mode_is(ReplayMode::NarrowBig);  // nvn_replay_mode.cpp
 }
 
 // A vertex shader sampling a rendered image after a narrow pass-end barrier: the pass ends (it cannot take a barrier
@@ -61,6 +62,16 @@ void vertex_read_barrier(VkCommandBuffer cb, const ShaderInfo* vs);  // the open
 PerThread<Targets> g_pass;           // what the open pass renders to
 PerThread<GpuImage* [9]> g_pass_images;  // their images (8: depth), resolved once per pass for gather_textures
 PerThread<uint32_t> g_pass_written;  // targets the open pass's draws wrote: bit c colour c, bit 8 depth
+// NX_PASS_CENSUS=1: every 30 s one submit's passes by target, with their draws, on one log line: where a device's
+// frame goes, without a profiler. In the replay thread's own passes only (all of them but in the parallel replay).
+struct Census {
+    uint32_t w, h, passes;
+    uint64_t draws;
+    bool depth_only;
+};
+std::vector<Census> g_census;
+bool g_census_on = false;
+uint64_t g_census_from = 0;
 PerThread<uint64_t[8]> g_pass_ends;  // passes ended, by draw_end_rendering reason
 uint64_t g_submit_ns = 0;  // when the submit being replayed started
 PerThread<VkExtent2D> g_pass_extent;
@@ -302,6 +313,7 @@ void begin_rendering(VkCommandBuffer cb, const Targets& t) {
                           extent);
     else
         p_vkCmdBeginRendering(cb, &ri);
+    if (g_census_on && !(*t_parallel_worker)) g_census_from = (*g_stats).total;
     (*g_rendering) = true;
     (*g_pass_written) = cleared | fresh;  // as a clear inside the pass: sampling it needs it stored first
     trace_pass("begin: cleared, fresh", t, cleared, fresh);
@@ -667,11 +679,11 @@ bool merge_on() {
     static const bool on = [] {
         const char* e = std::getenv("NX_DRAW_MERGE");
 #if defined(__linux__) || defined(_WIN32)  // __linux__: Android too
-        if (!e) return !parallel_replay_on();
+        if (!e) return true;
 #endif
-        return e && e[0] == '1' && !parallel_replay_on();
+        return e && e[0] == '1';
     }();
-    return on && !temporal_object_motion_active();
+    return on && !parallel_replay_on() && !temporal_object_motion_active();  // the parallel replay can come and go
 }
 
 void merge_emit(const Merge& m, uint32_t instances) {
@@ -1556,6 +1568,15 @@ void pass_end_only(VkCommandBuffer cb, int reason) {
     else
         p_vkCmdEndRendering(cb);
     (*g_rendering) = false;
+    if (g_census_on && !(*t_parallel_worker)) {
+        const VkExtent2D e = (*g_pass_extent);
+        const bool depth_only = !(*g_pass).color_count;
+        auto it = std::find_if(g_census.begin(), g_census.end(), [&](const Census& c) {
+            return c.w == e.width && c.h == e.height && c.depth_only == depth_only;
+        });
+        if (it == g_census.end()) it = g_census.insert(it, {e.width, e.height, 0, 0, depth_only});
+        it->passes++, it->draws += (*g_stats).total - g_census_from;
+    }
     // What the pass wrote is read by what follows (sampled, copied, loaded by the next pass), and what it sampled may
     // be rendered over next. The images stay GENERAL, so transition() records no barrier. Metal (MoltenVK) and the
     // Intel driver ordered passes anyway; NVIDIA overlaps them, and later passes read half-written tiles: the course
@@ -1609,6 +1630,35 @@ bool replay::pass_wrote(const GpuImage* img) {
 }
 
 uint64_t submit_start_ns() { return g_submit_ns; }
+
+uint64_t draw_submit_draws() {
+    static uint64_t last = 0;
+    uint64_t now = 0;
+    for (const Stats& s : g_stats.v) now += s.total;
+    const uint64_t draws = now >= last ? now - last : now;
+    last = now;
+    static const bool wanted = std::getenv("NX_PASS_CENSUS") && std::getenv("NX_PASS_CENSUS")[0] == '1';
+    if (!wanted) return draws;
+    if (g_census_on) {
+        std::sort(g_census.begin(), g_census.end(), [](const Census& a, const Census& b) { return a.draws > b.draws; });
+        std::string line;
+        uint32_t passes = 0;
+        for (size_t k = 0; k < g_census.size(); k++) {
+            const Census& c = g_census[k];
+            passes += c.passes;
+            char b[64];
+            std::snprintf(b, sizeof b, " %ux%u%s %u/%llu", c.w, c.h, c.depth_only ? "d" : "", c.passes, (unsigned long long)c.draws);
+            if (k < 16) line += b;
+        }
+        log("passes of a submit (size passes/draws; d: depth only): %u passes, %llu draws:%s", passes,
+            (unsigned long long)draws, line.c_str());
+    }
+    static uint64_t at = 0;
+    const uint64_t t = plat::monotonic_ns();
+    g_census_on = draws > 1000 && t - at > 30'000'000'000ull;  // the next submit
+    if (g_census_on) at = t, g_census.clear();
+    return draws;
+}
 
 // Entry points of the draws and dispatches for draw_command (nvn_draw_state.cpp).
 bool draw_call(VkCommandBuffer cb, const Targets& t, uint32_t mode, bool indexed, const Cmd& c) {

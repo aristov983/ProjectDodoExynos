@@ -1786,6 +1786,7 @@ extern "C" void android_main(android_app* app) {
     }
     // config.ini (the settings screen's file, as on the other platforms): NX_* defaults for what config.txt left unset.
     // Without it the game language, frame generation and the frame rate chosen there were ignored on Android.
+    nx::plat::device_profile();  // the Tab S10 Lite's own defaults (device_profile_android.cpp)
     nx::config_apply();
     // For the texts before the settings screen is there (the GPU driver's notice). Here, on a thread Java knows: "auto"
     // asks it for the phone's language, which would leave a game thread attached, and that aborts when it ends.
