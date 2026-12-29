@@ -17,16 +17,18 @@ el perfil para esta tablet. No contiene nada del juego.
 |---|---|
 | Detecta el chip y aplica sus ajustes una sola vez (30 FPS, 540p con FSR 1, sin sombras ni reverberación) | `runtime/src/device_profile_android.cpp` |
 | Mantiene alta la velocidad del procesador mientras el juego va atrasado, y afloja cuando llega a 30 o la tablet está muy caliente | `runtime/src/perf_hint.cpp`, `device_tuning.h` |
-| Mide en la isla cuatro formas de enviar los gráficos y guarda la más rápida | `runtime/src/nvn/nvn_replay_mode.cpp` |
-| Dos de ellas dejan que la GPU Mali solape el trabajo de un pase con el siguiente | `runtime/src/nvn/nvn_draw.cpp` |
+| Mide en la isla formas de enviar los gráficos y guarda la más rápida (en la primera tablet, la elegida bajó el tiempo por cuadro a 66%) | `runtime/src/nvn/nvn_replay_mode.cpp` |
+| Dejan que la GPU Mali solape el trabajo de un pase con el siguiente | `runtime/src/nvn/nvn_draw.cpp` |
+| Actualiza cuadro por medio un pase auxiliar de 386x386 que se lleva entre el 30 y el 45% de los dibujos | `runtime/src/nvn/nvn_draw.cpp` |
 | Compilado con preferencia por los núcleos Cortex-A78 | `CMakeLists.txt` |
 | Registra en `nx.log` en qué pases están los dibujos de un cuadro | `runtime/src/nvn/nvn_draw.cpp` |
 
 Los ajustes se pueden cambiar desde el menú del juego. Para volver a medir, borrá `replay_mode` de la sección `[device]`
-de `config.ini`. En `config.txt`: `NX_REPLAY_MODE=base` si aparecen fallas gráficas, `NX_CLOCK_KEEPER=0` si calienta
+de `config.ini`. En `config.txt`: `NX_REPLAY_MODE=base` si aparecen fallas gráficas, `NX_HALF_RATE=0` si algo se ve atrasado o
+parpadea al mover la cámara, `NX_CLOCK_KEEPER=0` si calienta
 demasiado, `NX_DEVICE_PROFILE=off` para el comportamiento original.
 
-**Estado:** compila y pasan las pruebas de la lógica nueva. El rendimiento en la tablet todavía no está medido.
+**Estado:** en la primera S10 Lite pasó de unos 14 FPS a entre 25 y 30 en la isla, con los ajustes y el modo de envío nuevos (r1). El pase a media frecuencia y el envío en otro hilo (r2) todavía no están medidos.
 
 ---
 

@@ -36,12 +36,15 @@ void device_profile() {
     for (const auto& [k, v] : {
              std::pair{"NX_CLOCK_KEEPER", "auto"},    // perf_hint.cpp: the clocks held up while frames are late
              std::pair{"NX_REPLAY_MODE", "auto"},     // nvn_replay_mode.cpp
+             std::pair{"NX_CPU_LOG", "1"},            // nvn_queue.cpp: the threads' CPU time, for the log
              std::pair{"NX_PASS_CENSUS", "1"},        // nvn_draw.cpp: where the draws are, for the log
              // 60% of the 5.3 GB Android shows would end the game at 3.2 GB; past this the system would end it.
              std::pair{"NX_MEM_LIMIT_GB", "3.9"},
          })
         setenv(k, v, 0);
 
+    // Added in a later build: only what it adds, so that nothing the player changed since is undone.
+    if (config_get("video.half_rate").empty()) config_set("video.half_rate", "1"), config_save();
     if (config_get("device.profile") == kVersion) return log("device: Exynos 1380 profile on");
     for (const auto& [k, v] : {
              std::pair{"video.frame_rate", "30"},

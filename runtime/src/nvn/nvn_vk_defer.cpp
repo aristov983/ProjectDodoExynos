@@ -20,6 +20,7 @@
 #include <pthread/qos.h>
 #endif
 
+#include "nvn_replay_mode.h"
 #include "nvn_vk.h"
 #include "platform.h"
 
@@ -594,7 +595,8 @@ bool enabled() {
 
 // After the device's functions are loaded: the wrappers take the place of the entry points they cover.
 void vk_defer_install() {
-    if (!enabled() || g_ring) return;
+    // Ready for the replay mode that uses it (nvn_replay_mode.cpp), which says when.
+    if (g_ring || (!enabled() && !std::getenv("NX_REPLAY_MODE"))) return;
 #define SWAP(name)                         \
     R.name = p_vk##name;                   \
     if (R.name) p_vk##name = W_##name;
@@ -612,7 +614,7 @@ void vk_defer_install() {
 #undef SWAP
     g_ring = static_cast<uint8_t*>(std::malloc(kRingBytes));
     std::thread(recorder).detach();
-    log("nvn/vk: Vulkan recording on its own thread (NX_VK_DEFER)");
+    log("nvn/vk: Vulkan recording on its own thread (%s)", enabled() ? "NX_VK_DEFER" : "ready for the replay mode defer");
 }
 
 void vk_defer_drain() {
@@ -631,7 +633,7 @@ void vk_defer_drain() {
 
 bool vk_defer_active() { return deferring(); }
 
-VkDeferScope::VkDeferScope() : on_(g_ring != nullptr) {
+VkDeferScope::VkDeferScope() : on_(g_ring != nullptr && (enabled() || replay_mode_is(ReplayMode::Defer))) {
     if (on_) t_defer = true;
 }
 VkDeferScope::~VkDeferScope() {

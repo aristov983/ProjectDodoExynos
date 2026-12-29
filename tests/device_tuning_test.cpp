@@ -10,8 +10,8 @@ static int g_failed = 0;
 static constexpr uint64_t kMs = 1'000'000, kPeriod = 33'333'333;
 
 // A tablet where each mode takes `ms` a frame, with noise; frames never shorter than the period.
-static ReplayTuner tune(const double (&ms)[4], bool parallel = true, bool drift = false, int* frames = nullptr) {
-    ReplayTuner t(parallel);
+static ReplayTuner tune(const double (&ms)[5], bool parallel = true, bool drift = false, int* frames = nullptr) {
+    ReplayTuner t(parallel ? std::vector<int>{0, 1, 2, 3} : std::vector<int>{0, 1, 2});
     std::mt19937 rng(7);
     std::normal_distribution<double> noise(1.0, 0.08);
     int n = 0;
@@ -48,10 +48,37 @@ int main() {
         CHECK(t.at_cap() && t.mode() == ReplayMode::Base);
     }
     {   // light scenes and loads never count
-        ReplayTuner t;
+        ReplayTuner t({0, 1, 2, 3});
         for (int k = 0; k < 5000; k++) t.frame(50 * kMs, 300, kPeriod);
         for (int k = 0; k < 50; k++) t.frame(3000 * kMs, 4000, kPeriod);
         CHECK(!t.done() && t.mode() == ReplayMode::Base);
+    }
+
+    {   // the second round on the tablet: against narrow_big, which stays unless the other is faster
+        auto two = [](double big, double defer) {
+            ReplayTuner t({2, 4});
+            CHECK(t.mode() == ReplayMode::NarrowBig);
+            for (int k = 0; !t.done() && k < 5000; k++) t.frame(uint64_t((t.mode() == ReplayMode::Defer ? defer : big) * double(kMs)), 4000, kPeriod);
+            CHECK(t.done());
+            return t;
+        };
+        CHECK(two(40, 35).mode() == ReplayMode::Defer);
+        CHECK(two(40, 39.5).mode() == ReplayMode::NarrowBig);
+        CHECK(two(40, 45).mode() == ReplayMode::NarrowBig);
+        CHECK(two(33.3, 33.3).at_cap() && two(33.3, 33.3).mode() == ReplayMode::NarrowBig);
+    }
+    {   // half rate: every other frame, one answer per frame, never a target drawn every other frame already
+        HalfRate h;
+        int drawn = 0;
+        for (uint64_t f = 1; f <= 100; f++) {
+            const bool s = h.skip(f);
+            CHECK(h.skip(f) == s && !(f == 1 && s));
+            drawn += !s;
+        }
+        CHECK(drawn == 50);
+        HalfRate a, b;
+        for (uint64_t f = 1; f <= 100; f++) CHECK(!(f & 1 ? a : b).skip(f));
+        CHECK(!h.skip(200));  // after a pause: drawn
     }
 
     KeeperGovernor g;

@@ -16,6 +16,7 @@
 #include "nvn_draw_state.h"
 #include "nvn_replay_mode.h"
 #include "nvn_ultrawide.h"
+#include "config.h"
 #include "platform.h"
 
 namespace nx::nvn {
@@ -53,7 +54,7 @@ PerThread<uint64_t> g_vertex_barriers;
 // background in 2 of 28 frames (phone_n6def, 15000 and 16200), a timing-dependent hazard of the DEBUG-2 #71 class.
 bool narrow_pass_barrier() {
     static const bool on = std::getenv("NX_PASS_BARRIER_NARROW") != nullptr;
-    return on || replay_mode_is(ReplayMode::Narrow) || replay_mode_is(ReplayMode::NarrowBig);  // nvn_replay_mode.cpp
+    return on || narrow_mode(g_replay_mode);  // nvn_replay_mode.cpp
 }
 
 // A vertex shader sampling a rendered image after a narrow pass-end barrier: the pass ends (it cannot take a barrier
@@ -933,11 +934,40 @@ bool shadow_target(const Targets& t) {
     return d && uw_shadow_map(*d);
 }
 
+uint64_t g_half_skipped = 0;
+}  // namespace
+
+// video.half_rate (NX_HALF_RATE; on in the Tab S10 Lite's profile): the game's 386x386 colour target with depth, 30 to
+// 45% of the island's draws there (NX_PASS_CENSUS), is drawn every other frame. Its clears are left out with its draws, so
+// what samples it in between reads the frame before.
+bool half_rate_skip(const Targets& t) {
+    if (!t.color_count || !t.colors[0] || !t.depth || (*t_parallel_worker)) return false;
+    const Texture* tex = get<Texture>(t.colors[0]);
+    if (!tex || tex->width != 386 || tex->height != 386) return false;
+    GpuImage* img = image_of(t.colors[0]);
+    if (!img) return false;
+    static uint64_t gen = ~0ull;
+    static bool on = false;
+    if (const uint64_t now = config_generation(); now != gen) {
+        const char* e = config_env_override("NX_HALF_RATE");
+        const bool was = on, first = gen == ~0ull;
+        gen = now, on = e ? e[0] == '1' : config_get("video.half_rate", "0") == "1";
+        if (first || on != was) log("nvn: the 386x386 target (format %d) drawn %s", int(img->format), on ? "every other frame" : "every frame");
+    }
+    return img->half_rate.skip(g_replay_presents + 1) && on && img->rendered;
+}
+
+namespace {
+
 bool draw(VkCommandBuffer cb, const Targets& t, uint32_t mode, bool indexed, const Cmd& c) {
     (*g_stats).total++;
     if ((*g_state).rasterizer_discard || !(*g_state).render_enable) return false;  // nothing reaches the targets
     if (shadows_quality() == Shadows::Off && shadow_target(t)) {
         (*g_stats).shadows_skipped++;
+        return false;
+    }
+    if (half_rate_skip(t)) {
+        g_half_skipped++;
         return false;
     }
     Prepared& prep = *g_prep;
@@ -1652,6 +1682,7 @@ uint64_t draw_submit_draws() {
         }
         log("passes of a submit (size passes/draws; d: depth only): %u passes, %llu draws:%s", passes,
             (unsigned long long)draws, line.c_str());
+        log("half rate: %llu draws left out so far", (unsigned long long)g_half_skipped);
     }
     static uint64_t at = 0;
     const uint64_t t = plat::monotonic_ns();

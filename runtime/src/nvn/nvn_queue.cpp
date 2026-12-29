@@ -524,8 +524,7 @@ void frame_time_probe(CPU& c) {
                 (unsigned long long)ivsum, fw->step);
     }
     // NX_CPU_LOG=1: process CPU use per 300 frames, total and by thread (Linux /proc), for the low-end study.
-    static const bool cpulog = std::getenv("NX_CPU_LOG") != nullptr;
-    if (cpulog) cpu_log_tick();
+    // (cpu_log_tick: at each present, QueuePresentTexture)
     static uint64_t bins[5] = {}, frames = 0;
     double ms = double(fw->frame_ticks) / 19200.0;
     // A main-thread frame over 33 ms: what it waited on (PHASE3.md I1), its CPU time, faults and switches since the
@@ -614,6 +613,8 @@ void QueuePresentTexture(CPU& c) {
         static uint64_t n = 0;
         if (++n % 600 == 0) svc_profile_report(600, 2);
     }
+    static const bool cpulog = std::getenv("NX_CPU_LOG") != nullptr;
+    if (cpulog) cpu_log_tick();
     plat::perf_hint_thread();
     if (work_from) plat::perf_hint_frame(int64_t(t_in - work_from));
     // The thermal governor's view of the game thread: its CPU time since the last present, not the time passed. That
