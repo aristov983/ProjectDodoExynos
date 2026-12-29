@@ -1,0 +1,400 @@
+   74 |     static_assert(kBc1 == DODO_BC1 && kBc1a == DODO_BC1A && kBc2 == DODO_BC2 && kBc3 == DODO_BC3 && kBc4 == DODO_BC4 &&
+      |                                       ~~~~~ ^  ~~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:74:66: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   74 |     static_assert(kBc1 == DODO_BC1 && kBc1a == DODO_BC1A && kBc2 == DODO_BC2 && kBc3 == DODO_BC3 && kBc4 == DODO_BC4 &&
+      |                                                             ~~~~ ^  ~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:74:86: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   74 |     static_assert(kBc1 == DODO_BC1 && kBc1a == DODO_BC1A && kBc2 == DODO_BC2 && kBc3 == DODO_BC3 && kBc4 == DODO_BC4 &&
+      |                                                                                 ~~~~ ^  ~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:74:106: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   74 |     static_assert(kBc1 == DODO_BC1 && kBc1a == DODO_BC1A && kBc2 == DODO_BC2 && kBc3 == DODO_BC3 && kBc4 == DODO_BC4 &&
+      |                                                                                                     ~~~~ ^  ~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:75:25: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   75 |                   kBc4s == DODO_BC4S && kBc5 == DODO_BC5 && kBc5s == DODO_BC5S && kBc7 == DODO_BC7);
+      |                   ~~~~~ ^  ~~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:75:46: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   75 |                   kBc4s == DODO_BC4S && kBc5 == DODO_BC5 && kBc5s == DODO_BC5S && kBc7 == DODO_BC7);
+      |                                         ~~~~ ^  ~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:75:67: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   75 |                   kBc4s == DODO_BC4S && kBc5 == DODO_BC5 && kBc5s == DODO_BC5S && kBc7 == DODO_BC7);
+      |                                                             ~~~~~ ^  ~~~~~~~~~
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nvn/nvn_bc.cpp:75:88: warning: comparison of different enumeration types ('nx::nvn::BcKind' and '(unnamed enum at /home/runner/work/ProjectDodoExynos/ProjectDodoExynos/rust/include/dodo_rs.h:68:1)') is deprecated [-Wdeprecated-anon-enum-enum-conversion]
+   75 |                   kBc4s == DODO_BC4S && kBc5 == DODO_BC5 && kBc5s == DODO_BC5S && kBc7 == DODO_BC7);
+      |                                                                                   ~~~~ ^  ~~~~~~~~
+9 warnings generated.
+[391/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_ultrawide.cpp.o
+[392/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_clears.cpp.o
+[393/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_mask_clear.cpp.o
+[394/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_draw.cpp.o
+[395/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_sets.cpp.o
+[396/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_parallel.cpp.o
+[397/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nvn/nvn_draw_trace.cpp.o
+[398/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/vk_bridge.cpp.o
+[399/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/vk_swapchain.cpp.o
+[400/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/audio_mute.cpp.o
+[401/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/vk_present.cpp.o
+[402/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/vk_gen.cpp.o
+[403/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/diag.cpp.o
+[404/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/font_swap.cpp.o
+[405/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/native60.cpp.o
+[406/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/game.cpp.o
+[407/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/pointer.cpp.o
+[408/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/online.cpp.o
+[409/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/play_report_wait.cpp.o
+[410/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/smaa.cpp.o
+[411/451] Building CXX object CMakeFiles/acnh.dir/games/acnh/resource_sizes.cpp.o
+[412/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/amiibo_import.cpp.o
+[413/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/platform_android_input.cpp.o
+[414/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/memguard_android.cpp.o
+[415/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/platform_android_audio.cpp.o
+[416/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/platform_android.cpp.o
+[417/451] Building C object CMakeFiles/acnh.dir/usr/local/lib/android/sdk/ndk/28.2.13676358/sources/android/native_app_glue/android_native_app_glue.c.o
+[418/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/platform_android_second_screen.cpp.o
+[419/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/device_profile_android.cpp.o
+[420/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/platform_android_rumble.cpp.o
+[421/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/amiibo_importer.cpp.o
+[422/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/i18n.cpp.o
+[423/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/ui.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/ui.cpp:347:72: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  347 |     const bool own = std::filesystem::is_regular_file(std::filesystem::u8path(user_font), ec);
+      |                                                                        ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+[424/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/ui_cjk_font.cpp.o
+[425/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/theme.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/theme.cpp:67:37: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+   67 |         if (fs::is_regular_file(fs::u8path(p), ec)) return p;
+      |                                     ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/theme.cpp:75:26: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+   75 |     std::ifstream in(fs::u8path(path), std::ios::binary);
+      |                          ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/theme.cpp:101:51: warning: 'u8path<const char *, 0>' is deprecated [-Wdeprecated-declarations]
+  101 |         if (latin != p && fs::is_regular_file(fs::u8path(p), ec) && file_draws(p, 0x0416)) return p;  // Ж
+      |                                                   ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<const char *, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/theme.cpp:132:26: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  132 |     std::ifstream in(fs::u8path(path), std::ios::binary);
+      |                          ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/theme.cpp:190:38: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  190 |         if (!fs::is_regular_file(fs::u8path(p), ec)) continue;
+      |                                      ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+5 warnings generated.
+[426/451] Building CXX object CMakeFiles/acnh.dir/private/third_party/imgui/imgui_tables.cpp.o
+[427/451] Building CXX object CMakeFiles/acnh.dir/private/third_party/imgui/imgui_draw.cpp.o
+[428/451] Building CXX object CMakeFiles/acnh.dir/private/third_party/imgui/backends/imgui_impl_vulkan.cpp.o
+[429/451] Building CXX object CMakeFiles/acnh.dir/private/third_party/imgui/imgui.cpp.o
+[430/451] Building CXX object CMakeFiles/acnh.dir/private/third_party/imgui/imgui_widgets.cpp.o
+[431/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/mods.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/mods.cpp:163:29: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  163 |     return std::filesystem::u8path(plat::data_root() + "/user/mod_data/" + mod + ".json");
+      |                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/mods.cpp:197:41: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  197 |     std::ofstream file(std::filesystem::u8path(folder + "/.modkit"), std::ios::binary | std::ios::trunc);
+      |                                         ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/mods.cpp:229:76: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  229 |     for (std::filesystem::recursive_directory_iterator it(std::filesystem::u8path(g_dir + "/" + mod), ec), end; !ec && it != end; it.increment(ec)) {
+      |                                                                            ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/mods.cpp:284:62: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  284 |         if (good && std::filesystem::exists(std::filesystem::u8path(g_dir + "/" + name + "/main.luau"), ec)) g_names.push_back(name);
+      |                                                              ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+4 warnings generated.
+[432/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/saves.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/saves.cpp:59:48: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+   59 | fs::path u8(const std::string& s) { return fs::u8path(s); }
+      |                                                ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+[433/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/hle_ssl.cpp.o
+[434/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/rustendo_status.cpp.o
+[435/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/hle_olsc.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/hle_olsc.cpp:87:36: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+   87 | fs::path state_path() { return fs::u8path(saves::backups_folder()) / "island_backup.txt"; }
+      |                                    ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/hle_olsc.cpp:190:31: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  190 |     const fs::path main = fs::u8path(saves::save_dir()) / "main.dat";
+      |                               ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/hle_olsc.cpp:273:63: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  273 | std::string current_island_tag() { return island_tag(utf8(fs::u8path(saves::backups_folder()).filename())); }
+      |                                                               ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/hle_olsc.cpp:559:35: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  559 |         const fs::path main = fs::u8path(saves::save_dir()) / "main.dat";
+      |                                   ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+4 warnings generated.
+[436/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/hle_npns.cpp.o
+[437/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nex_watch.cpp.o
+[438/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/ui/settings.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/settings.cpp:592:33: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  592 |     return fs::is_directory(fs::u8path(plat::data_root() + "/mods/ptbr/romfs"), ec);
+      |                                 ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/settings.cpp:597:33: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  597 |     return fs::is_directory(fs::u8path(plat::data_root() + "/mods/vi/romfs"), ec);
+      |                                 ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/settings.cpp:1703:36: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+ 1703 |         fs::create_directories(fs::u8path(saves::save_dir()), ec);
+      |                                    ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/ui/settings.cpp:1849:24: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+ 1849 |         auto dir = fs::u8path(path).parent_path().u8string();
+      |                        ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+4 warnings generated.
+[439/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/save_unlink.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/save_unlink.cpp:191:31: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  191 |     fs::path dst = root / fs::u8path(island + " " + when);
+      |                               ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/save_unlink.cpp:193:75: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  193 |     for (int n = 2; fs::exists(dst, ec) && n < 100; n++) dst = root / fs::u8path(island + " " + when + " (" + std::to_string(n) + ")");
+      |                                                                           ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/save_unlink.cpp:224:30: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  224 |     const fs::path dir = fs::u8path(device_save);
+      |                              ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/save_unlink.cpp:287:70: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+  287 |               "backups/save-link-fix/" + save_storage::path_utf8(fs::u8path(backup).filename()) + ".";
+      |                                                                      ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+4 warnings generated.
+[440/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/host_ping.cpp.o
+[441/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/online_join.cpp.o
+[442/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/online_flows.cpp.o
+[443/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/byml.cpp.o
+[444/451] Linking CXX static library modkit/libmodkit.a
+[445/451] Linking C static library _deps/mbedtls-build/library/libmbedtls.a
+[446/451] Linking CXX shared library _deps/adrenotools-build/src/hook/libgsl_alloc_hook.so
+[447/451] Linking CXX shared library libacnh_prepare.so
+[448/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/discord_join.cpp.o
+[449/451] Building CXX object CMakeFiles/acnh.dir/runtime/src/nookkit.cpp.o
+/home/runner/work/ProjectDodoExynos/ProjectDodoExynos/runtime/src/nookkit.cpp:1330:28: warning: 'u8path<std::string, 0>' is deprecated [-Wdeprecated-declarations]
+ 1330 |         fs::path dir = fs::u8path(root) / "NookKit" / kind;
+      |                            ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__filesystem/u8path.h:79:23: note: 'u8path<std::string, 0>' has been explicitly marked deprecated here
+   79 | _LIBCPP_HIDE_FROM_ABI _LIBCPP_DEPRECATED_WITH_CHAR8_T path u8path(const _Source& __s) {
+      |                       ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:1006:45: note: expanded from macro '_LIBCPP_DEPRECATED_WITH_CHAR8_T'
+ 1006 | #    define _LIBCPP_DEPRECATED_WITH_CHAR8_T _LIBCPP_DEPRECATED
+      |                                             ^
+/usr/local/lib/android/sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/c++/v1/__config:955:49: note: expanded from macro '_LIBCPP_DEPRECATED'
+  955 | #      define _LIBCPP_DEPRECATED __attribute__((__deprecated__))
+      |                                                 ^
+1 warning generated.
+[450/451] Linking CXX shared library libacnh.so
+== package
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+(no Turnip: tools/build_turnip.sh; the phone's driver is used)
+APK version 0.13.0 (1300)
+-rw-r--r-- 1 runner runner 83925155 Dec 29 06:21 private/acnh/apk-app/acnh.apk
+433d84f2a08c3e0d0d3882069ab43e245a5b098e6f12337a62fea8ca084ec80d  Dodo-S10Lite.apk
+package: name='io.github.acnhrecomp.s10lite' versionCode='1300' versionName='0.13.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+application-label:'Dodo S10 Lite'
+native-code: 'arm64-v8a'
+Signer #1 certificate SHA-256 digest: fcda50ce0a976fb0dac9416c9bee8771809341e07dcbd9ecfa3a1333339f4eda
+  4952304  2026-12-29 06:21   lib/arm64-v8a/libspirv_harness.so
+     5368  2026-12-29 06:21   lib/arm64-v8a/libfile_redirect_hook.so
+ 11909112  2026-12-29 06:21   lib/arm64-v8a/libacnh.so
+171691896  2026-12-29 06:21   lib/arm64-v8a/libzig.so
+  9236352  2026-12-29 06:21   lib/arm64-v8a/libc++_shared.so
+     5912  2026-12-29 06:21   lib/arm64-v8a/libgsl_alloc_hook.so
+     5736  2026-12-29 06:21   lib/arm64-v8a/libmain_hook.so
+    52000  2026-12-29 06:21   lib/arm64-v8a/libhook_impl.so
+  3533448  2026-12-29 06:21   lib/arm64-v8a/libacnh_prepare.so
